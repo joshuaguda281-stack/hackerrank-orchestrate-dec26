@@ -11,7 +11,7 @@ No model calls were made in the final scored run. The pipeline ran its determini
 - Input tokens: 0
 - Output tokens: 0
 - Total tokens: 0
-- Scored requests in the run: 500
+- Scored requests in the run: 37
 - Average tokens per scored request: 0.0
 
 ## Cost
@@ -25,7 +25,7 @@ No model calls were made in the final scored run. The pipeline ran its determini
 - Model failures recorded: 0
 - Model retries recorded: 0
 - Cache hits recorded: 0
-- Deterministic-only case decisions: 500
+- Deterministic-only case decisions: 37
 
 ## Notes on measurement availability
 

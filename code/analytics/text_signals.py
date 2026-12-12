@@ -95,18 +95,24 @@ def extract_signals(question: str, as_of: str, limit_reasons: list[str] = ()) ->
     if signals.unit_value_effective_on and signals.unit_value_effective_on > as_of:
         signals.unit_value_by_ad = {}
 
-    for value in re.findall(rf"{_MONEY}[^.;]{{0,60}}?each arm", text, flags=re.I):
-        if signals.arm_price_usd is None:
-            signals.arm_price_usd = _money(value)
-    for value in re.findall(rf"{_MONEY}[^.;]{{0,60}}?(?:per arm|an arm|both arms share|-per-arm)", text, flags=re.I):
-        if signals.arm_price_usd is None:
-            signals.arm_price_usd = _money(value)
+    # One-time setup/readout fees
+    for value in re.findall(rf"(?:setup|readout)[^.;]{{0,30}}?{_MONEY}", text, flags=re.I):
+        if signals.one_time_fee_usd is None:
+            signals.one_time_fee_usd = _money(value)
+    for value in re.findall(rf"{_MONEY}[^.;]{{0,20}}?(?:once|one.?time|setup fee|readout fee)", text, flags=re.I):
+        if signals.one_time_fee_usd is None:
+            signals.one_time_fee_usd = _money(value)
+    # by anchoring on the last $X in each sentence fragment, not the first.
+    fee_str = str(signals.one_time_fee_usd) if signals.one_time_fee_usd is not None else None
+    for m in re.finditer(rf"{_MONEY}(?:[^$.]{{0,40}}?)(?:per arm|each arm|an arm|-per-arm)", text, flags=re.I):
+        # Pick the last dollar amount in the full match, not the first
+        all_amounts = re.findall(r"\$([\d,]+(?:\.\d+)?)", m.group(0))
+        if all_amounts:
+            value = all_amounts[-1].replace(",", "")
+            if signals.arm_price_usd is None and value != fee_str:
+                signals.arm_price_usd = float(value)
     for value in re.findall(rf"{_MONEY}\s?-\s?per-arm", text, flags=re.I):
-        signals.arm_price_usd = _money(value)
-    for value in re.findall(rf"setup[^.;]{{0,20}}?{_MONEY}", text, flags=re.I):
-        signals.one_time_fee_usd = _money(value)
-    for value in re.findall(rf"readout[^.;]{{0,20}}?{_MONEY}", text, flags=re.I):
-        signals.one_time_fee_usd = _money(value)
+        signals.arm_price_usd = float(value.replace(",", ""))
 
     date_phrases: list[str] = []
     date_phrases += re.findall(r"\b(?:by|before|due)\s+([A-Za-z]{3,9}\.?\s+\d{1,2})", question)
