@@ -1,0 +1,5 @@
+# Runtime dependencies: the scored pipeline is standard-library only.
+# Optional model tier (enabled with --use-model and GEMINI_API_KEY):
+google-genai>=1.0.0
+# Test dependencies:
+pytest>=8.0.0
